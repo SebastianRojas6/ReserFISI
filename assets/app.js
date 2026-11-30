@@ -1,13 +1,22 @@
 // Mejora progresiva: la navegación y todos los formularios funcionan sin JS.
+document.documentElement.classList.add('js');
+
+const url = new URL(window.location.href);
+if (url.searchParams.has('notice')) {
+  url.searchParams.delete('notice');
+  url.searchParams.delete('id');
+  history.replaceState(null, '', url.pathname + (url.searchParams.size ? `?${url.searchParams}` : '') + url.hash);
+}
+
 const dialog = document.querySelector('[role="dialog"]');
 if (dialog) {
   document.body.classList.add('modal-open');
   for (const element of document.querySelectorAll('body > header, body > main, body > footer, .skip-link')) element.inert = true;
   const close = dialog.querySelector('.modal-close');
-  const focusable = () => [...dialog.querySelectorAll('a[href], button, input:not([type="hidden"]), select')].filter(el => !el.disabled);
-  (dialog.querySelector('input:not([type="hidden"])') || dialog).focus();
+  const focusable = () => [...dialog.querySelectorAll('a[href], button, input:not([type="hidden"]), select')].filter(el => !el.disabled && el.offsetParent !== null);
+  (dialog.querySelector('.form-message[data-error]') || dialog.querySelector('input:not([type="hidden"])') || dialog).focus();
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') close.click();
+    if (event.key === 'Escape') close?.click();
     if (event.key !== 'Tab') return;
     const elements = focusable();
     const first = elements[0];
@@ -16,8 +25,37 @@ if (dialog) {
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
   dialog.parentElement.addEventListener('click', event => {
-    if (event.target === dialog.parentElement) close.click();
+    if (event.target === dialog.parentElement) close?.click();
   });
+} else {
+  const notice = document.querySelector('.notice');
+  if (notice) {
+    window.addEventListener('load', () => requestAnimationFrame(() => {
+      notice.focus({ preventScroll: true });
+      notice.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }));
+  }
+}
+
+for (const button of document.querySelectorAll('.toggle-password')) {
+  const input = document.getElementById(button.getAttribute('aria-controls'));
+  if (!input) continue;
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(show));
+    button.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    input.focus();
+  });
+}
+
+const newPassword = document.querySelector('#new-password');
+const confirmPassword = document.querySelector('#password-confirm');
+if (newPassword && confirmPassword) {
+  const match = () => confirmPassword.setCustomValidity(confirmPassword.value && confirmPassword.value !== newPassword.value ? 'Las contraseñas no coinciden.' : '');
+  newPassword.addEventListener('input', match);
+  confirmPassword.addEventListener('input', match);
 }
 
 const schedule = document.querySelector('.schedule-scroll[data-today="true"]');
@@ -28,17 +66,47 @@ if (schedule) {
   if (row) schedule.scrollTop = row.offsetTop - rows[0].offsetTop;
 }
 
+const exploreDate = document.querySelector('#explore-date');
+if (exploreDate) {
+  exploreDate.addEventListener('change', () => {
+    if (exploreDate.value && exploreDate.checkValidity()) exploreDate.form.requestSubmit();
+  });
+}
+
+const bookingDate = document.querySelector('#booking-date');
+if (bookingDate) {
+  bookingDate.addEventListener('change', () => {
+    if (!bookingDate.value || !bookingDate.checkValidity()) return;
+    const dateForm = bookingDate.form;
+    const purpose = document.querySelector('#purpose');
+    const attendees = document.querySelector('#attendees');
+    if (purpose) dateForm.elements.purpose.value = purpose.value;
+    if (attendees) dateForm.elements.attendees.value = attendees.value;
+    dateForm.requestSubmit();
+  });
+}
+
 const start = document.querySelector('#start');
 const end = document.querySelector('#end');
 if (start && end) {
   const minutes = value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+  const row = start.closest('[data-busy]');
+  const busy = (row?.dataset.busy || '')
+    .split(',')
+    .filter(Boolean)
+    .map(range => range.split('-').map(Number));
   const updateEnd = () => {
+    const from = minutes(start.value);
     for (const option of end.options) {
-      const difference = minutes(option.value) - minutes(start.value);
-      option.disabled = difference < 30 || difference > 180;
+      const to = minutes(option.value);
+      const difference = to - from;
+      const crosses = busy.some(([busyFrom, busyTo]) => busyFrom < to && busyTo > from);
+      option.disabled = option.dataset.blocked === 'true' || difference < 30 || difference > 180 || crosses;
     }
     if (end.selectedOptions[0]?.disabled) {
-      end.value = [...end.options].find(option => !option.disabled)?.value || '';
+      const enabled = [...end.options].filter(option => !option.disabled);
+      const hour = enabled.find(option => minutes(option.value) - from === 60);
+      end.value = (hour || enabled.at(-1))?.value || '';
     }
   };
   start.addEventListener('change', updateEnd);
@@ -50,6 +118,7 @@ for (const form of document.querySelectorAll('form[method="post"]')) {
     if (form.dataset.submitting) { event.preventDefault(); return; }
     if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) { event.preventDefault(); return; }
     form.dataset.submitting = 'true';
+    for (const input of form.querySelectorAll('.password-field input')) input.type = 'password';
     const button = form.querySelector('button[type="submit"]');
     if (button) { button.disabled = true; button.textContent = 'Un momento…'; }
     form.setAttribute('aria-busy', 'true');

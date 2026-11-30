@@ -182,3 +182,28 @@
   .auth-logo { width: 61px; height: 55px; margin-bottom: 19px; }
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+.notice:focus,.form-message:focus{outline:none}
+.form-message[data-error]{background:#fff6cc;border-left-color:var(--ink);color:var(--ink);font-weight:550}
+.date-form{margin-top:20px}
+.date-refresh{display:flex;gap:10px}
+.date-refresh input{flex:1}
+.date-refresh-button{min-height:45px;padding:10px 16px;gap:0;font-size:12px}
+.js .date-refresh-button{display:none}
+.busy-summary{font-size:10px;color:var(--muted);line-height:1.7;margin-top:8px}
+.booking-form{margin-top:18px}
+select option:disabled{color:#8aa3b8}
+.booking-modal button[data-no-slots]{cursor:not-allowed;opacity:.5;transform:none}
+.schedule tbody tr.half-row th{color:#8aa5bd}
+.bookings-heading{font-size:26px;margin-top:38px}
+.bookings-heading+.empty-state,.bookings-heading+.my-bookings{margin-top:18px}
+.my-booking.just-booked{border-color:var(--ink);box-shadow:0 0 0 3px var(--yellow)}
+.password-field{position:relative}
+.password-field input{width:100%;padding-right:50px}
+.toggle-password{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:38px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--muted);padding:0}
+.toggle-password:hover{background:var(--wash);color:var(--ink)}
+.toggle-password[hidden]{display:none}
+.toggle-password svg{width:20px;height:20px}
+.toggle-password[aria-pressed=true] .eye-open,.toggle-password[aria-pressed=false] .eye-closed{display:none}
+.profile-dropdown a.text-button{display:block;padding-top:14px}
+.profile-dropdown a.text-button:hover,.auth-switch .text-button:hover{text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:3px;text-underline-offset:4px}
+.auth-switch .text-button{padding:0;font-size:11px}

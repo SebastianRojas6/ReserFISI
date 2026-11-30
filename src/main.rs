@@ -1,6 +1,8 @@
 mod actions;
 mod auth;
 mod db;
+mod mail;
+mod roster;
 mod ui;
 
 use sqlx::postgres::PgPoolOptions;
@@ -32,9 +34,27 @@ async fn main() -> Result<()> {
         .connect(&url)
         .await?;
     sqlx::migrate!().run(&pool).await?;
+    let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("importar-padron") {
+        let Some(path) = args.get(2) else {
+            eprintln!("Uso: cargo run -- importar-padron padron.csv [--desactivar-ausentes]");
+            std::process::exit(2);
+        };
+        let deactivate = args.iter().any(|arg| arg == "--desactivar-ausentes");
+        if let Err(error) = roster::import(&pool, path, deactivate).await {
+            eprintln!("{error}");
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
+    let mailer = mail::Mailer::from_env().unwrap_or_else(|error| {
+        eprintln!("{error}");
+        std::process::exit(1);
+    });
     let app = db::App {
         pool,
         secure_cookies: std::env::var("COOKIE_SECURE").is_ok_and(|value| value == "true"),
+        mailer,
     };
     let router = Router::builder()
         .app_context(app)
@@ -47,8 +67,9 @@ async fn main() -> Result<()> {
         .route(faculty_logo)
         .route(faculty_logo_vector)
         .route(health)
-        .route(actions::register)
+        .route(actions::access)
         .route(actions::login)
+        .route(actions::change_password)
         .route(actions::logout)
         .route(actions::reserve)
         .route(actions::cancel)
