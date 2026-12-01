@@ -3,10 +3,13 @@ use serde::Deserialize;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
+use crate::mail::Mailer;
+
 #[derive(Clone)]
 pub struct App {
     pub pool: PgPool,
     pub secure_cookies: bool,
+    pub mailer: Mailer,
 }
 
 #[derive(FromRow)]

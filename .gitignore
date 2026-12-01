@@ -32,3 +32,5 @@ rustc-ice-*.txt
 students.csv
 node_modules/
 test-results/
+/padron*.txt
+/padron*.csv
