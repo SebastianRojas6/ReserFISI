@@ -1,4 +1,15 @@
 // Mejora progresiva: la navegación y todos los formularios funcionan sin JS.
+window.addEventListener('pagereveal', event => {
+  // Evita repetir la entrada CSS sobre la captura de una transición nativa.
+  document.documentElement.toggleAttribute('data-page-transition', Boolean(event.viewTransition));
+});
+
+for (const anchor of document.querySelectorAll('.tooltip-anchor')) {
+  const reset = () => anchor.removeAttribute('data-tooltip-dismissed');
+  anchor.addEventListener('pointerenter', reset);
+  anchor.addEventListener('focusin', reset);
+}
+
 const dialog = document.querySelector('[role="dialog"]');
 if (dialog) {
   document.body.classList.add('modal-open');
@@ -19,6 +30,19 @@ if (dialog) {
     if (event.target === dialog.parentElement) close.click();
   });
 }
+
+const profile = document.querySelector('.profile-menu');
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const hover = matchMedia('(any-hover: hover)').matches ? ':hover, ' : '';
+  const hints = document.querySelectorAll(`.tooltip-anchor:not([data-tooltip-dismissed]):is(${hover}:has(> :focus-visible))`);
+  if (hints.length) {
+    for (const hint of hints) hint.setAttribute('data-tooltip-dismissed', '');
+  } else if (profile?.open && profile.contains(document.activeElement)) {
+    profile.open = false;
+    profile.querySelector('summary').focus();
+  }
+});
 
 const schedule = document.querySelector('.schedule-scroll[data-today="true"]');
 if (schedule) {

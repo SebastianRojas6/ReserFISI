@@ -176,8 +176,8 @@ pub async fn home(cx: &Cx) -> Result<View> {
                 <meta name="description" content="Reserva la cancha de fútbol, el Aula Magna y el Auditorio de la Facultad de Ingeniería de Sistemas e Informática de la Universidad Nacional Mayor de San Marcos. FISI · UNMSM.">
                 <title>"ReserFISI · FISI — UNMSM"</title>
                 <link rel="icon" href="/assets/logo-fisi.png" type="image/png">
-                <link rel="stylesheet" href="/assets/style.css?v=2">
-                <script src="/assets/app.js?v=1" defer=""></script>
+                <link rel="stylesheet" href="/assets/style.css?v=3">
+                <script src="/assets/app.js?v=2" defer=""></script>
             </head>
             <body>
                 <a class="skip-link" href="#contenido">"Ir al contenido"</a>
@@ -229,7 +229,9 @@ pub async fn home(cx: &Cx) -> Result<View> {
                                         <a href=(format!("/?date={date}&category={value}#espacios")) class=(if query.category == value { "chip selected" } else { "chip" }) if query.category == value { aria-current="true" }>(label)</a>
                                     }
                                 </div>
-                                <form method="get" action="/#espacios" class="date-filter"><input type="hidden" name="category" value=(&query.category)><label for="explore-date">"Para el"</label><input id="explore-date" type="date" name="date" value=(date.to_string()) min=(today.to_string()) max=(max_date.to_string()) required=""><button type="submit" class="date-submit" aria-label="Consultar fecha">"→"</button></form>
+                                <form method="get" action="/#espacios" class="date-filter"><input type="hidden" name="category" value=(&query.category)><label for="explore-date">"Para el"</label><input id="explore-date" type="date" name="date" value=(date.to_string()) min=(today.to_string()) max=(max_date.to_string()) required="">
+                                    <span class="tooltip-anchor"><button type="submit" class="date-submit" aria-label="Consultar fecha">"→"</button><span class="tooltip" aria-hidden="true"><span>"Consultar fecha"</span></span></span>
+                                </form>
                             </div>
                             <div class="space-grid">
                                 for space in spaces.iter().filter(|s| query.category.is_empty() || s.category == query.category) {
@@ -243,9 +245,9 @@ pub async fn home(cx: &Cx) -> Result<View> {
                             <div class="agenda-layout">
                                 <div class="agenda-panel">
                                     <div class="agenda-toolbar"><div><strong>(date_label(date))</strong><span>"Elige un bloque para reservar"</span></div><div class="day-navigation">
-                                        if date > today { <a href=(format!("/?date={}#agenda", date - Duration::days(1))) aria-label="Día anterior">"←"</a> }
+                                        if date > today { day_link(date: date - Duration::days(1), label: "Día anterior", arrow: "←") }
                                         <a href="/#agenda" class="today-link">"Hoy"</a>
-                                        if date < max_date { <a href=(format!("/?date={}#agenda", date + Duration::days(1))) aria-label="Día siguiente">"→"</a> }
+                                        if date < max_date { day_link(date: date + Duration::days(1), label: "Día siguiente", arrow: "→") }
                                     </div></div>
                                     <div class="schedule-scroll" data-today=(if date == today { "true" } else { "false" }) tabindex="0" role="region" aria-label="Horarios por espacio; desplázate horizontalmente en pantallas pequeñas">
                                         <table class="schedule"><thead><tr><th scope="col">"HORA"</th>for space in &spaces { <th scope="col">(&space.name)</th> }</tr></thead><tbody>
@@ -293,6 +295,16 @@ pub async fn home(cx: &Cx) -> Result<View> {
                 }
             </body>
         </html>
+    }
+}
+
+#[component]
+async fn day_link(date: NaiveDate, label: &'static str, arrow: &'static str) -> Result<View> {
+    view! {
+        <span class="tooltip-anchor">
+            <a class="day-arrow" href=(format!("/?date={date}#agenda")) aria-label=(label)>(arrow)</a>
+            <span class="tooltip" aria-hidden="true"><span>(label)</span></span>
+        </span>
     }
 }
 

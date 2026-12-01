@@ -181,4 +181,174 @@
   .footer-logo { width: 46px; height: 42px; }
   .auth-logo { width: 61px; height: 55px; margin-bottom: 19px; }
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+/* Respuesta visual de los controles; el movimiento se activa más abajo. */
+:root {
+  --motion-ease: cubic-bezier(.2, .8, .2, 1);
+  --press-duration: 0ms;
+  --disclosure-duration: 100ms;
+}
+
+:is(a, button, summary, .button, .chip) {
+  transition: background-color 140ms ease-out, border-color 140ms ease-out,
+    color 140ms ease-out, scale var(--press-duration) var(--motion-ease),
+    transform var(--press-duration) var(--motion-ease);
+}
+
+:is(a, button, summary):active { -webkit-tap-highlight-color: #1b497a26; }
+:is(.auth-switch, .kind-note, .empty-state) a:not(.button):active,
+.text-button:active { text-decoration: underline; }
+:is(.modal-close, .notice > a, .main-nav a, summary):active {
+  background-color: var(--wash);
+  border-radius: 5px;
+}
+
+.day-arrow {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.day-arrow:hover { background: var(--wash); }
+
+.tooltip-anchor { position: relative; display: inline-flex; }
+.tooltip {
+  position: absolute;
+  z-index: 6;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  padding-block-start: 5px;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--disclosure-duration) ease-out,
+    visibility 0s var(--disclosure-duration);
+}
+.tooltip > span {
+  display: block;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tooltip-anchor:not([data-tooltip-dismissed]):has(> :focus-visible) > .tooltip {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+@media (any-hover: hover) {
+  .tooltip-anchor:not([data-tooltip-dismissed]):hover > .tooltip {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+}
+@media (max-width: 600px) {
+  .day-arrow { width: 26px; height: 27px; }
+}
+
+.profile-dropdown { transform-origin: top right; }
+@supports selector(details::details-content) {
+  :is(.profile-menu, .faq-list details)::details-content {
+    opacity: 0;
+    transition: opacity var(--disclosure-duration) ease-out,
+      content-visibility var(--disclosure-duration);
+    transition-behavior: allow-discrete;
+  }
+  :is(.profile-menu, .faq-list details)[open]::details-content { opacity: 1; }
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .button:hover, .space-card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --press-duration: 150ms;
+    --disclosure-duration: 180ms;
+  }
+
+  :is(button:enabled, .button, .chip, .card-reserve, .slot-free, .day-navigation a,
+      .modal-close, .notice > a, .main-nav a, .brand, .footer-brand, summary):active {
+    scale: .96;
+    transition-duration: 75ms;
+  }
+  .faq-list summary:active { scale: .99; }
+  :is(.faq-list, .profile-menu) summary > span:last-child {
+    transition: transform var(--disclosure-duration) var(--motion-ease);
+  }
+  .profile-menu[open] summary > span:last-child { transform: rotate(180deg); }
+  .profile-menu[open] .profile-dropdown { animation: dropdown-in 180ms var(--motion-ease); }
+  .tooltip > span {
+    translate: 0 -4px;
+    transition: translate var(--disclosure-duration) var(--motion-ease);
+  }
+  .tooltip-anchor:not([data-tooltip-dismissed]):has(> :focus-visible) .tooltip > span { translate: none; }
+  @media (any-hover: hover) {
+    .tooltip-anchor:not([data-tooltip-dismissed]):hover .tooltip > span { translate: none; }
+  }
+
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .faq-list { interpolate-size: allow-keywords; }
+    .faq-list details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition-property: block-size, opacity, content-visibility;
+      transition-duration: 220ms;
+      transition-timing-function: var(--motion-ease);
+    }
+    .faq-list details[open]::details-content { block-size: auto; }
+  }
+
+  form[aria-busy="true"] button[type="submit"]::after {
+    content: '';
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    vertical-align: -.15em;
+    animation: busy-turn 650ms linear 3;
+  }
+  .text-button::after { margin-inline-start: .5em; }
+
+  /* Las rutas se siguen cargando del servidor; el navegador anima las capturas. */
+  @view-transition { navigation: auto; }
+  .modal-backdrop { view-transition-name: modal-shade; }
+  .modal { view-transition-name: modal-panel; }
+
+  ::view-transition-group(*) { animation-duration: 240ms; }
+  ::view-transition-old(root), ::view-transition-old(modal-shade) {
+    animation: fade-out 160ms ease-in both;
+  }
+  ::view-transition-new(root), ::view-transition-new(modal-shade) {
+    animation: fade-in 240ms var(--motion-ease) both;
+  }
+  ::view-transition-old(modal-panel) { animation: panel-out 160ms ease-in both; }
+  ::view-transition-new(modal-panel) { animation: panel-in 240ms var(--motion-ease) both; }
+
+  /* Entrada local para enlaces directos y navegadores sin transiciones de documento. */
+  html:not([data-page-transition]) .modal-backdrop { animation: fade-in 220ms var(--motion-ease); }
+  html:not([data-page-transition]) .modal { animation: panel-in 240ms var(--motion-ease); }
+  html:not([data-page-transition]) body:not(.modal-open)
+    :is(.hero-copy, .my-section, :target > .section-heading, .notice) {
+    animation: content-in 240ms var(--motion-ease);
+  }
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes panel-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes panel-out { to { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes content-in { from { opacity: .8; translate: 0 6px; } }
+@keyframes dropdown-in { from { opacity: 0; transform: translateY(-5px) scale(.98); } }
+@keyframes busy-turn { to { rotate: 1turn; } }
