@@ -1,6 +1,6 @@
 # ReserFISI ✳
 
-Web hecha con Topcoat
+Sistema web de reservas de espacios de la FISI – UNMSM, con acceso por correo institucional. Hecho en Rust con Topcoat y PostgreSQL.
 
 Pasos para iniciarlo
 
@@ -9,9 +9,11 @@ podman start reserfisi-dev-db
 ~~~
 
 Luego
-~~~rust
+~~~shell
 cargo run
 ~~~
+
+Si es la primera vez y aún no tienes el contenedor de la base de datos, sigue los pasos de [Preparar la demostración en otra laptop](#preparar-la-demostración-en-otra-laptop).
 
 ## Padrón de estudiantes
 
